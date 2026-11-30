@@ -263,3 +263,14 @@ The ideal pipeline: Use an AlphaZero-style architecture. Use a neural network to
 - Reordering the state in Go
 - Minimizing the state by using bitfields more aggressively - tradeoff with having the interpret that in Go, but we are no cpu bound
 - generate 10k decks, score them, and graph their scores with average, mean, std dev, and 95/99/99.9%iles
+
+## Card data from keyforge-data
+
+On hold: the user wants to wait with this. The item moved here from the
+keyforge-data todo on 2026-11-30.
+
+- Use the keyforge-data types and data.
+- Keep the simulator data in vex.
+- Delete `internal/cards/provenance` and the import code in
+  `magefiles/cardlookup`.
+- Do not put icons from keyforge-data into vex.
