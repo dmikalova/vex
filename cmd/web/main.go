@@ -57,6 +57,9 @@ func main() {
 	// launch immersively, hiding the Android status and navigation bars.
 	http.HandleFunc("/manifest.webmanifest", serveManifest)
 
+	// Serve the crawler policy. This host is an app, so no crawler may index it.
+	http.HandleFunc("/robots.txt", handleRobots)
+
 	// Serve /web/ static assets ourselves, ahead of the go-app handler, so we can
 	// stream prebuilt brotli/gzip files (mage webAssets) instead of compressing
 	// every request. go-app would otherwise serve these itself and re-gzip the
