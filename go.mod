@@ -2,6 +2,8 @@ module github.com/dmikalova/vex
 
 go 1.27
 
+toolchain go1.27.4
+
 require (
 	github.com/andybalholm/brotli v1.2.4
 	github.com/charmbracelet/bubbletea v1.3.10
