@@ -129,7 +129,7 @@ func main() {
 	}
 	addr := ":" + port
 	log.Printf("Vex web client on http://localhost%s (build %s)", addr, buildID(version))
-	if err := http.ListenAndServe(addr, http.DefaultServeMux); err != nil {
+	if err := http.ListenAndServe(addr, limit(http.DefaultServeMux)); err != nil {
 		log.Fatal(err)
 	}
 }
