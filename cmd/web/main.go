@@ -5,7 +5,6 @@
 package main
 
 import (
-	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
 	"io"
@@ -20,6 +19,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/dmikalova/project-standards/web/compress"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 
 	"github.com/dmikalova/vex/internal/web"
@@ -66,7 +66,7 @@ func main() {
 	// multi-megabyte wasm on each fetch.
 	http.Handle("/web/", staticAssets(version))
 
-	http.Handle("/", gzipHandler(&app.Handler{
+	http.Handle("/", &app.Handler{
 		Name:            "Vex",
 		ShortName:       "Vex",
 		Title:           "Vex",
@@ -120,7 +120,7 @@ func main() {
 			// The same bridge for the browser-scenario page's switch.
 			web.UITestEnv: os.Getenv(web.UITestEnv),
 		},
-	}))
+	})
 
 	// Cloud Run injects PORT; fall back to 8000 for local `mage web`.
 	port := os.Getenv("PORT")
@@ -129,55 +129,12 @@ func main() {
 	}
 	addr := ":" + port
 	log.Printf("Vex web client on http://localhost%s (build %s)", addr, buildID(version))
-	if err := http.ListenAndServe(addr, limit(http.DefaultServeMux)); err != nil {
+	if err := http.ListenAndServe(
+		addr,
+		limit(compress.Wrap(http.DefaultServeMux, compress.Default)),
+	); err != nil {
 		log.Fatal(err)
 	}
-}
-
-// gzipHandler wraps h to gzip-encode responses for clients that accept it. It
-// covers go-app's dynamically generated resources (the HTML shell, app.js,
-// wasm_exec.js, app-worker.js); the large static assets under /web/ are served
-// precompressed by staticAssets instead, so they never reach this path.
-func gzipHandler(h http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
-			h.ServeHTTP(w, r)
-			return
-		}
-		w.Header().Set("Content-Encoding", "gzip")
-		w.Header().Add("Vary", "Accept-Encoding")
-		gz := gzip.NewWriter(w)
-		defer func() { _ = gz.Close() }()
-		h.ServeHTTP(&gzipResponseWriter{
-			ResponseWriter: w,
-			gz:             gz,
-		}, r)
-	})
-}
-
-// gzipResponseWriter streams a handler's output through a gzip.Writer. It drops
-// Content-Length (the compressed length differs) on the first write so the
-// server falls back to chunked transfer encoding.
-type gzipResponseWriter struct {
-	http.ResponseWriter
-	gz          *gzip.Writer
-	wroteHeader bool
-}
-
-func (g *gzipResponseWriter) WriteHeader(status int) {
-	if g.wroteHeader {
-		return
-	}
-	g.wroteHeader = true
-	g.Header().Del("Content-Length")
-	g.ResponseWriter.WriteHeader(status)
-}
-
-func (g *gzipResponseWriter) Write(b []byte) (int, error) {
-	if !g.wroteHeader {
-		g.WriteHeader(http.StatusOK)
-	}
-	return g.gz.Write(b)
 }
 
 // staticAssets serves files under /web/, preferring the prebuilt brotli or gzip
