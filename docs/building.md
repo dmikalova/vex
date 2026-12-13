@@ -37,6 +37,8 @@ to see every target.
   definition.
 - `mage gen` — regenerate the card comments. It is deterministic and
   regenerates from the tree, so run it freely whenever a definition changes.
+- `mage palette` — regenerate the sprite palette files in `sprites/palette/`
+  with `uv`. Do not run the script with `python3`.
 
 ## Simulation, profiling, and open findings
 

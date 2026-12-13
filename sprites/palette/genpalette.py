@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = []
+# ///
 """Generate the Vex pixel-art palette from the Material Design colors.
 
 The palette is the Material swatches (shades 900..50 and accents
@@ -10,7 +14,7 @@ Outputs (in --out, named after --name): <name>.hex (Lospec), <name>.gpl
 (GIMP/Aseprite), <name>.json, <name>.png (1 px per color), and
 <name>-preview.png (scaled).
 
-Run from anywhere:  python3 sprites/palette/genpalette.py
+Run from anywhere:  mage palette
 """
 
 import argparse

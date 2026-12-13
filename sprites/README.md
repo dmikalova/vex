@@ -127,7 +127,7 @@ The Material ramps do not have the same lightness at each shade. For example,
 yellow 500 is much lighter than blue 500. If you swap one ramp for another,
 check the value structure of the sprite again.
 
-1. Run `python3 sprites/palette/genpalette.py`. The script writes these files
+1. Run `mage palette`. The target runs the script with `uv`. The script writes these files
    to `palette/`:
    - `material.gpl`: the palette for Aseprite and GIMP.
    - `material.hex`: the palette for Lospec.

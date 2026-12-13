@@ -16,3 +16,8 @@ func GenerateComments() error {
 func Gen() {
 	mg.Deps(GenerateComments)
 }
+
+// Palette regenerates the sprite palette files with uv.
+func Palette() error {
+	return sh.RunV("uv", "run", "--script", "sprites/palette/genpalette.py")
+}
